@@ -1,0 +1,3 @@
+[submodule "spark-tasks"]
+	path = spark-tasks
+	url = ./spark-tasks
