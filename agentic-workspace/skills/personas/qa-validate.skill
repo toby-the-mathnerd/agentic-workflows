@@ -1,0 +1,118 @@
+# skill: qa-validate
+# purpose: Run validation suite and report results (QA Persona - Phase 3)
+# triggers: Code ready for QA
+
+## Invocation
+```
+qa-validate <task-id> [--test-dir <test-directory>] [--coverage]
+```
+
+## Output
+Creates: `memory/tasks/<task-id>/validation-report.md`
+
+## Implementation Flow
+
+### 1. Run Tests
+```bash
+#!/bin/bash
+# qa-validate.skill implementation
+
+TASK_ID="$1"
+TEST_DIR="${2:-tests}"
+
+echo "Running QA validation for $TASK_ID..."
+
+# Run tests based on language/framework
+if [ -f "pytest.ini" ] || [ -f "setup.py" ]; then
+    # Python
+    TEST_RESULTS=$(pytest "$TEST_DIR" -v --tb=short 2>&1)
+    RUNNER="pytest"
+elif [ -f "package.json" ]; then
+    # Node.js
+    TEST_RESULTS=$(npm test -- --verbose 2>&1)
+    RUNNER="npm"
+elif [ -f "go.mod" ]; then
+    # Go
+    TEST_RESULTS=$(go test -v ./... 2>&1)
+    RUNNER="go"
+else
+    echo "No test framework detected"
+    exit 1
+fi
+
+# Parse results
+PASSED=$(echo "$TEST_RESULTS" | grep -c "PASSED\|passed")
+FAILED=$(echo "$TEST_RESULTS" | grep -c "FAILED\|failed")
+SKIPPED=$(echo "$TEST_RESULTS" | grep -c "SKIPPED\|skipped")
+```
+
+### 2. Create Validation Report
+```markdown
+# QA Validation Report: <task-id>
+
+## Execution Summary
+**Date:** $(date +%Y-%m-%d)
+**Test Runner:** $RUNNER
+**Test Directory:** $TEST_DIR
+
+### Results
+| Metric | Count |
+|--------|-------|
+| Passed | $PASSED |
+| Failed | $FAILED |
+| Skipped | $SKIPPED |
+| **Total** | **$((PASSED + FAILED + SKIPPED))** |
+
+## Failed Tests
+$(if [ "$FAILED" -gt 0 ]; then
+    echo "$TEST_RESULTS" | grep -A 5 "FAILED\|failed"
+else
+    echo "No failures"
+fi)
+
+## Coverage Report
+$(if [ "$COVERAGE" = "true" ]; then
+    pytest --cov=<module> --cov-report=term-missing 2>&1 | tail -20
+fi)
+
+## Test Execution Log
+\`\`\`
+$TEST_RESULTS
+\`\`\`
+
+## Quality Gates
+| Gate | Required | Actual | Status |
+|------|---|---|---|
+| Test Pass Rate | 100% | $(echo "scale=1; $PASSED * 100 / ($PASSED + $FAILED)" | bc)% | ✓/✗ |
+| Code Coverage | 80% | <coverage>% | ✓/✗ |
+| No Critical Bugs | 0 | <count> | ✓/✗ |
+
+## Recommendations
+$(if [ "$FAILED" -gt 0 ]; then
+    echo "- Fix $FAILED failing test(s) before merge"
+fi)
+$(if [ "$SKIPPED" -gt 0 ]; then
+    echo "- Review $SKIPPED skipped test(s)"
+fi)
+
+## Sign-off
+- [ ] All tests passing
+- [ ] Coverage adequate
+- [ ] No critical issues
+- [ ] Ready for dev-ship
+
+**QA Status:** ✓ APPROVED | ⚠ NEEDS WORK | ✗ REJECTED
+
+**QA Engineer:** <agent-name>
+```
+
+### 3. Checkpoint
+```bash
+if [ "$FAILED" -eq 0 ]; then
+    checkpoint --phase custom --description "QA validation passed for $TASK_ID" \
+        --next "Ready for dev-ship"
+else
+    checkpoint --phase custom --description "QA validation failed ($FAILED failures) for $TASK_ID" \
+        --next "Fix failing tests before shipping"
+fi
+```
