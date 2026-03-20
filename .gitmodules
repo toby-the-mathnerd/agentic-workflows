@@ -1,3 +1,6 @@
 [submodule "spark-tasks"]
 	path = spark-tasks
 	url = ./spark-tasks
+[submodule "agentic-workflows/spark-tasks"]
+	path = agentic-workflows/spark-tasks
+	url = https://github.com/toby-the-mathnerd/spark-tasks.git
