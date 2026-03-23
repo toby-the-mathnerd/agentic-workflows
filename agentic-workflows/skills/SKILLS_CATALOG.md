@@ -221,3 +221,66 @@ Complete inventory of skills needed for the agentic workflow system.
 - **Trigger:** Status query
 - **Input:** All agent states
 - **Output:** Unified status report
+
+## Spark Agent Task-Type Skills
+
+The spark-agent system uses task-type skills that encode RPOLES as the universal
+methodology. Each skill maps to a task type and describes how to apply RPOLES.
+
+### 35. `coding` (spark-agent)
+- **Purpose:** Implement new features and code changes
+- **RPOLES:** Full flow (Review→Plan→Outline→Locate→Implement→Test→Ship)
+- **Location:** `~/spark-agent/skills/coding/SKILL.md`
+- **Output:** Code on task branch, PR open
+
+### 36. `debugging` (spark-agent)
+- **Purpose:** Find and fix bugs
+- **RPOLES:** Compressed (Review→Plan→Locate→Implement→Test→Ship, skip Outline)
+- **Location:** `~/spark-agent/skills/debugging/SKILL.md`
+- **Output:** Bug fixed, regression test added
+
+### 37. `devops` (spark-agent)
+- **Purpose:** Infrastructure, deployment, system configuration
+- **RPOLES:** Compressed (Review→Plan→Locate→Implement→Test→Ship)
+- **Location:** `~/spark-agent/skills/devops/SKILL.md`
+- **Output:** Infrastructure deployed, documented
+
+### 38. `observability` (spark-agent)
+- **Purpose:** Build dashboards, monitoring, metrics systems
+- **RPOLES:** Full flow with focus on data visualization
+- **Location:** `~/spark-agent/skills/observability/SKILL.md`
+- **Output:** Dashboard deployed, alerts configured
+
+### 39. `testing` (spark-agent)
+- **Purpose:** Create and maintain test suites
+- **RPOLES:** Focused (Review→Plan→Outline→Locate→Implement→Ship)
+- **Location:** `~/spark-agent/skills/testing/SKILL.md`
+- **Output:** Test coverage, CI updated
+
+## Spark Agent Integration Skills
+
+### 40. `task-executor` (spark-agent)
+- **Purpose:** Master execution skill that orchestrates RPOLES for any task type
+- **Trigger:** Task claimed, ready to begin work
+- **Location:** `~/spark-agent/skills/integration/task-executor.skill`
+- **Output:** Coordinated RPOLES execution with phase checkpoints
+
+---
+
+## RPOLES as Universal Methodology
+
+All task types follow RPOLES as their core execution pattern:
+
+| Phase | Coding | Debugging | DevOps | Observability | Testing |
+|-------|--------|---.------|------.--|-----...-----|---..----|
+| Review | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Plan | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Outline | ✓ | (skip) | (skip) | ✓ | ✓ |
+| Locate | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Implement | ✓ | ✓ | ✓ | ✓ | ✓ |
+| Test | ✓ | ✓ | ✓ | ✓ | (as impl) |
+| Ship | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+The task-type skills in `~/spark-agent/skills/` describe how to apply RPOLES
+for each task type, while the persona skills in `agentic-workflows/skills/personas/`
+provide the detailed implementation of each RPOLES phase.
